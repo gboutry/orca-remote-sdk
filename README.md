@@ -5,16 +5,17 @@ a workshop and connect to it from Orca on the same host. The workshop appears
 as a separate remote Orca server, reached through a local Workshop tunnel.
 This does not automatically create a workshop for each Orca workspace.
 
-The SDK currently targets Ubuntu 24.04 on amd64 and arm64. It pins Orca
+The SDK targets Ubuntu 24.04 and 26.04 on amd64 and arm64. It pins Orca
 1.4.304 and checks each release archive against the hash in `sdkcraft.yaml`.
 The server-only build does not include Orca's browser panes, dictation, or web
 client. Install and authenticate coding agents separately in the workshop.
 
 ## Build and launch
 
-From this SDK directory, run `sdkcraft try --platform ubuntu@24.04:amd64`
-(use `ubuntu@24.04:arm64` on arm64). Add the SDK and a host-side tunnel plug to
-your project's workshop definition:
+From this SDK directory, run `sdkcraft try --platform ubuntu@24.04:amd64`.
+Use the base and architecture of your workshop, such as `ubuntu@26.04:arm64`.
+Set the same base in your project's workshop definition and add the SDK and a
+host-side tunnel plug as shown below.
 
 ```yaml
 name: dev

@@ -1,12 +1,16 @@
 summary: Start Orca and preserve its profile and workspaces on refresh
 
 prepare: |
+  envsubst '${BASE}' <workshop.yaml.in >workshop.yaml
   workshop launch
 
 restore: |
   workshop remove || true
+  # Worktree registrations live in the host-side fixture across variants.
+  rm -rf -- test-repo
 
 execute: |
+  test "$(workshop exec -- sh -c '. /etc/os-release; printf "%s\n" "$VERSION_ID"')" = "${BASE#ubuntu@}"
   workshop exec -- systemctl --user is-active --quiet orca-remote.service
   workshop exec -- orca-ide status --json > status.json
   python3 -c 'import json; assert json.load(open("status.json"))["ok"]'

@@ -1,5 +1,5 @@
 name: orca-remote-test
-base: ubuntu@24.04
+base: ${BASE}
 sdks:
   - name: system
     plugs:
