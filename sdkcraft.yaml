@@ -1,6 +1,6 @@
 name: orca-remote
 title: Orca Remote Server
-version: '1.4.259'
+version: '1.4.304'
 summary: Headless Orca server for Workshop
 description: |
   Run an Orca remote server inside a workshop. The server profile and
@@ -36,11 +36,11 @@ parts:
       case "$CRAFT_ARCH_BUILD_FOR" in
         amd64)
           arch=x64
-          sha256=9c051dea3c8fa0f4bbcc340ce7609e2fee75bc26a3fa5de0d0d7044347112791
+          sha256=575ae9ba9e9cd4e9099000146a9082e8e7e9bbe5f150f230b824f13571e7f68c
           ;;
         arm64)
           arch=arm64
-          sha256=b86d320ca5f5848875305e500e5039f365d832878facdf545ff0fc6f6c686343
+          sha256=4721e0df4a32d0e59c3642f5fa60192753d20598269ef2e1b05f6d666f78150e
           ;;
         *) echo "Unsupported architecture: $CRAFT_ARCH_BUILD_FOR" >&2; exit 1 ;;
       esac

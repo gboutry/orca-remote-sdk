@@ -6,7 +6,7 @@ as a separate remote Orca server, reached through a local Workshop tunnel.
 This does not automatically create a workshop for each Orca workspace.
 
 The SDK currently targets Ubuntu 24.04 on amd64 and arm64. It pins Orca
-1.4.259 and checks each release archive against the hash in `sdkcraft.yaml`.
+1.4.304 and checks each release archive against the hash in `sdkcraft.yaml`.
 The server-only build does not include Orca's browser panes, dictation, or web
 client. Install and authenticate coding agents separately in the workshop.
 
