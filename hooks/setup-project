@@ -1,0 +1,21 @@
+#!/bin/bash
+set -eu
+
+mkdir -p "$HOME/.config/systemd/user"
+sed "s|@SDK@|$SDK|g" "$SDK/orca-remote.service" > "$HOME/.config/systemd/user/orca-remote.service"
+systemctl --user daemon-reload
+systemctl --user enable --now orca-remote.service
+
+# systemd reports the service active before Orca is ready to accept clients.
+for _ in {1..60}; do
+    if grep -q '^Pairing URL: orca://pair?' "$XDG_RUNTIME_DIR/orca-remote-startup.log" 2>/dev/null; then
+        exit 0
+    fi
+    if ! systemctl --user is-active --quiet orca-remote.service; then
+        echo "Orca remote service stopped before it was ready" >&2
+        exit 1
+    fi
+    sleep 1
+done
+echo "Orca remote service did not produce a pairing offer within 60 seconds" >&2
+exit 1

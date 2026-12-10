@@ -1,0 +1,9 @@
+name: orca-remote-test
+base: ubuntu@24.04
+sdks:
+  - name: system
+    plugs:
+      orca-remote:
+        interface: tunnel
+        endpoint: 127.0.0.1:16768
+  - name: try-orca-remote

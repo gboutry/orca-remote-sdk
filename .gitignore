@@ -1,0 +1,7 @@
+*.sdk
+parts/
+prime/
+stage/
+tests/.craft-spread-*/
+tests/.spread-reuse.yaml
+__pycache__/

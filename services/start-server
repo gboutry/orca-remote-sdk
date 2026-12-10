@@ -1,0 +1,10 @@
+#!/bin/bash
+set -eu
+
+# Orca prints a pairing credential on startup. Keep it out of the journal
+# and restrict it to the workshop user, in the user runtime directory.
+umask 077
+exec "$(dirname "$0")/bin/orca-ide" serve \
+    --bind 127.0.0.1 --port 6768 --refuse-public \
+    --pairing-address "$ORCA_PAIRING_ADDRESS" \
+    > "$XDG_RUNTIME_DIR/orca-remote-startup.log"

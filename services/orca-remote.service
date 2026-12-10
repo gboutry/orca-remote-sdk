@@ -1,0 +1,16 @@
+[Unit]
+Description=Orca remote server
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/project
+Environment=ORCA_PAIRING_ADDRESS=127.0.0.1:16768
+EnvironmentFile=-%h/.config/orca/workshop.env
+ExecStart=@SDK@/start-server
+ExecStopPost=/usr/bin/rm -f %t/orca-remote-startup.log
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

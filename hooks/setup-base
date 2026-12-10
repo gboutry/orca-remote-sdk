@@ -1,0 +1,6 @@
+#!/bin/bash
+set -eu
+
+cat > /etc/profile.d/orca-remote.sh <<EOF
+export PATH="$SDK/bin:\$PATH"
+EOF

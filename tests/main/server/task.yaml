@@ -1,0 +1,35 @@
+summary: Start Orca and preserve its profile and workspaces on refresh
+
+prepare: |
+  workshop launch
+
+restore: |
+  workshop remove || true
+
+execute: |
+  workshop exec -- systemctl --user is-active --quiet orca-remote.service
+  workshop exec -- orca-ide status --json > status.json
+  python3 -c 'import json; assert json.load(open("status.json"))["ok"]'
+  python3 -c 'import socket; socket.create_connection(("127.0.0.1", 16768), timeout=5).close()'
+
+  # Test an actual paired CLI connection within the workshop. The host tunnel
+  # is checked separately above; this address avoids needing an Orca CLI on
+  # the Spread host.
+  workshop exec -- sh -c 'printf "%s\n" ORCA_PAIRING_ADDRESS=127.0.0.1:6768 > "$HOME/.config/orca/workshop.env"; systemctl --user restart orca-remote.service'
+  workshop exec -- git init -b main /project/test-repo
+  workshop exec -- git -C /project/test-repo -c user.name=Test -c user.email=test@example.invalid commit --allow-empty -m initial
+  workshop exec -- python3 /project/check-pair.py create
+
+  # Changing the tunnel plug forces a refresh rather than a no-op.
+  sed -i 's/127.0.0.1:16768/127.0.0.1:16769/' workshop.yaml
+  workshop refresh
+  workshop exec -- systemctl --user is-active --quiet orca-remote.service
+  workshop exec -- orca-ide status --json > status.json
+  python3 -c 'import json; assert json.load(open("status.json"))["ok"]'
+  python3 -c 'import socket; socket.create_connection(("127.0.0.1", 16769), timeout=5).close()'
+  workshop exec -- python3 /project/check-pair.py check
+  workshop exec -- git -C /home/workshop/orca/workspaces/test-repo/sdk-test status --short
+
+debug: |
+  workshop tasks
+  workshop exec -- journalctl --user -u orca-remote.service --no-pager -n 50

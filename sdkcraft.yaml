@@ -1,0 +1,54 @@
+name: orca-remote
+title: Orca Remote Server
+version: '1.4.259'
+summary: Headless Orca server for Workshop
+description: |
+  Run an Orca remote server inside a workshop. The server profile and
+  default workspace directory are persisted across workshop refreshes.
+  Connect an Orca client through a private tunnel.
+license: MIT
+platforms:
+  ubuntu@24.04:amd64:
+  ubuntu@24.04:arm64:
+
+plugs:
+  orca-config:
+    interface: mount
+    workshop-target: /home/workshop/.config/orca
+    mode: 0o700
+  orca-workspaces:
+    interface: mount
+    workshop-target: /home/workshop/orca/workspaces
+    mode: 0o700
+
+slots:
+  orca-remote:
+    interface: tunnel
+    endpoint: 127.0.0.1:6768
+
+parts:
+  orca-server:
+    plugin: nil
+    build-packages:
+      - ca-certificates
+      - curl
+    override-pull: |
+      case "$CRAFT_ARCH_BUILD_FOR" in
+        amd64)
+          arch=x64
+          sha256=9c051dea3c8fa0f4bbcc340ce7609e2fee75bc26a3fa5de0d0d7044347112791
+          ;;
+        arm64)
+          arch=arm64
+          sha256=b86d320ca5f5848875305e500e5039f365d832878facdf545ff0fc6f6c686343
+          ;;
+        *) echo "Unsupported architecture: $CRAFT_ARCH_BUILD_FOR" >&2; exit 1 ;;
+      esac
+      archive="$CRAFT_PART_SRC/orca-server.tar.gz"
+      curl -fsSL -o "$archive" "https://github.com/stablyai/orca/releases/download/v${CRAFT_PROJECT_VERSION}/orca-server-linux-${arch}.tar.gz"
+      echo "$sha256  $archive" | sha256sum -c
+    override-build: |
+      tar -xzf "$CRAFT_PART_SRC/orca-server.tar.gz" -C "$CRAFT_PART_INSTALL" --strip-components=1
+  service:
+    plugin: dump
+    source: services
